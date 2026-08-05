@@ -1,5 +1,7 @@
 package com.citasconsultorio.backend.Models;
 
+import java.util.List;
+
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
@@ -40,4 +42,14 @@ public class Doctor extends ModeloAuditoria {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", unique = true)
     private Usuario usuario;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToMany(mappedBy="doctor", fetch = FetchType.LAZY)
+    private List<HorarioDoctor> horariosdoctor;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToMany(mappedBy = "doctor", fetch=FetchType.LAZY)
+    private List<Cita> citas;
 }
