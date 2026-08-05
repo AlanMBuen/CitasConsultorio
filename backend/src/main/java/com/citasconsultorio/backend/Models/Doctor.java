@@ -28,7 +28,7 @@ public class Doctor extends ModeloAuditoria {
     @Column(name = "apellido_paterno", nullable = false, length = 100)
     private String apellidoPaterno;
 
-    @Column(name = "apellido_materno", nullable = false, length = 100)
+    @Column(name = "apellido_materno", length = 100)
     private String apellidoMaterno;
     
     @Column(nullable = false, length = 100)
