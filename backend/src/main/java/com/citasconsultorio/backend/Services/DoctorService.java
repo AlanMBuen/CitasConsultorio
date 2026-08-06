@@ -64,7 +64,7 @@ public class DoctorService {
     }
 
     @Transactional(readOnly = true)
-    public List<DoctorResponseDto> obtenerPorApellidoPatreno(String apellidoPaterno){
+    public List<DoctorResponseDto> obtenerPorApellidoPaterno(String apellidoPaterno){
         return doctorRepository.findByApellidoPaternoContainingIgnoreCase(apellidoPaterno).stream().map(this::convertirDoctorADTO).toList();
     }
 
