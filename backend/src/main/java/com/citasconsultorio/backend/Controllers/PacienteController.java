@@ -1,4 +1,4 @@
-package com.citasconsultorio.Controllers;
+package com.citasconsultorio.backend.Controllers;
 
 import java.time.LocalDate;
 import java.util.List;
