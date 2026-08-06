@@ -38,6 +38,8 @@ public class DoctorService {
             userDto.setEmail(doctor.getUsuario().getEmail());
             userDto.setRol(doctor.getUsuario().getRol());
             userDto.setVerificado(doctor.getUsuario().isVerificado());
+
+            dto.setUsuario(userDto);
         }
 
         return dto;
@@ -98,13 +100,15 @@ public class DoctorService {
         return convertirDoctorADTO(doctorRepository.save(doctor));
     }
 
-    public DoctorResponseDto editarDoctor(DoctorDto edicionDoctor){
+    public DoctorResponseDto editarDoctor(Long id, DoctorDto edicionDoctor){
         Usuario usuario = usuarioRepository.findById(edicionDoctor.getUsuarioId())
             .orElseThrow(()->new RecursoNoEncontradoException("Usuario no encontrado con id:"+edicionDoctor.getUsuarioId()));
         
         usuario.setRol(RolUsuario.DOCTOR);
 
-        Doctor doctor = new Doctor();
+        Doctor doctor = doctorRepository.findById(id)
+            .orElseThrow(()->new RecursoNoEncontradoException("Doctor no encontrado con id:"+id));
+        
         doctor.setNombre(edicionDoctor.getNombre());
         doctor.setApellidoPaterno(edicionDoctor.getApellidoPaterno());
         doctor.setApellidoMaterno(edicionDoctor.getApellidoMaterno());

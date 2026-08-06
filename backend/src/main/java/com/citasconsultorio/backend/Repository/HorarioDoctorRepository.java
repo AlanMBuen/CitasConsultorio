@@ -10,6 +10,7 @@ import java.time.LocalTime;
 
 
 public interface HorarioDoctorRepository extends JpaRepository<HorarioDoctor, Long>{
+    List<HorarioDoctor> findByDoctorIdAndDia(Long doctorId, DiasSemanaHorario dia);
     boolean existsByDoctorIdAndHoraInicioAndDia (Long doctorId, LocalTime horaInicio, DiasSemanaHorario dia);
     List<HorarioDoctor> findByDia(DiasSemanaHorario dia);
     List<HorarioDoctor> findByHoraInicioBetween(LocalTime horaInicio, LocalTime horaFin);

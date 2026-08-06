@@ -107,7 +107,9 @@ public class PacienteService {
         
         usuario.setRol(RolUsuario.PACIENTE);
 
-        Paciente paciente = new Paciente();
+        Paciente paciente = pacienteRepository.findById(id).
+            orElseThrow(()->new RecursoNoEncontradoException("Paciente no encontrado con id:"+id));
+            
         paciente.setNombre(edicionPaciente.getNombre());
         paciente.setApellidoPaterno(edicionPaciente.getApellidoPaterno());
         paciente.setApellidoMaterno(edicionPaciente.getApellidoMaterno());
