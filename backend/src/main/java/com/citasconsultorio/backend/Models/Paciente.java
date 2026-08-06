@@ -40,7 +40,7 @@ public class Paciente extends ModeloAuditoria {
 
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     @JoinColumn(name = "usuario_id", unique = true)
     private Usuario usuario;
 
