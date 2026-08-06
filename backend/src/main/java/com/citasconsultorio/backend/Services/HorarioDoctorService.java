@@ -95,12 +95,13 @@ public class HorarioDoctorService {
         return convertirHorarioDoctorADTO(horarioDoctorRepository.save(horario));
     }
 
-    public HorarioDoctorResponseDto editarHorario (HorarioDoctorDto edicionHorario){
+    public HorarioDoctorResponseDto editarHorario (Long id, HorarioDoctorDto edicionHorario){
         if (horarioDoctorRepository.existsByDoctorIdAndHoraInicioAndDia(edicionHorario.getDoctorId(), edicionHorario.getHoraInicio(), edicionHorario.getDia())) {
             throw new RecursoDuplicadoException("Ya existe un horario a esta hora del Doctor con id:"+edicionHorario.getDoctorId());
         }
 
-        HorarioDoctor horario = new HorarioDoctor();
+        HorarioDoctor horario = horarioDoctorRepository.findById(id)
+            .orElseThrow(()->new RecursoNoEncontradoException("Horario no encontrado con id:"+id));
 
         horario.setDia(edicionHorario.getDia());
         horario.setHoraInicio(edicionHorario.getHoraInicio());
