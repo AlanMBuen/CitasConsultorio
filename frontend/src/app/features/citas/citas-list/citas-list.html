@@ -1,0 +1,11 @@
+@if (cargando) {
+  <p>Cargando citas...</p>
+} @else if (error) {
+  <p class="error">{{ error }}</p>
+} @else {
+  <ul>
+    @for (cita of citas; track cita.id) {
+      <li>{{ cita.fecha }} - {{ cita.horaInicio }} - Estado: {{ cita.estado }}</li>
+    }
+  </ul>
+}
