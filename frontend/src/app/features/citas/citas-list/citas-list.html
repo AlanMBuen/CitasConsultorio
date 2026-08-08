@@ -2,10 +2,14 @@
   <p>Cargando citas...</p>
 } @else if (error) {
   <p class="error">{{ error }}</p>
+} @else if (citas.length === 0) {
+  <p>No tienes citas registradas</p>
 } @else {
   <ul>
     @for (cita of citas; track cita.id) {
-      <li>{{ cita.fecha }} - {{ cita.horaInicio }} - Estado: {{ cita.estado }}</li>
+      <span> {{ cita.fecha }} - {{ cita.horaInicio }} - Estado: {{ cita.estado }} </span>
+      <a [routerLink]="['/citas/editar', cita.id]">Editar</a>
+      <button (click)="eliminarCita(cita.id)">Eliminar</button>
     }
   </ul>
 }
