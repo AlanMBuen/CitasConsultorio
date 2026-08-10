@@ -39,7 +39,7 @@ public class SecurityConfig {
             config.setAllowedHeaders(List.of("*")); return config; }));
         return http.authorizeHttpRequests(auth -> auth
             //.requestMatchers("/api/usuarios/**", "/api/login", "/h2-console/**").permitAll().anyRequest().authenticated()).build();
-            .requestMatchers("/api/login", "/h2-console/**").permitAll().anyRequest().authenticated()).build();
+            .requestMatchers("/api/login", "/h2-console/**", "/api/auth/**").permitAll().anyRequest().authenticated()).build();
     }
 
     @Bean
