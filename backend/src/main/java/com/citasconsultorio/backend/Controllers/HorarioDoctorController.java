@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -61,16 +62,19 @@ public class HorarioDoctorController {
     }
 
     @PostMapping("/crear")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
     public ResponseEntity<HorarioDoctorResponseDto> crearHorario(@RequestBody @Valid HorarioDoctorDto nuevoHorario){
         return ResponseEntity.status(HttpStatus.CREATED).body(horarioDoctorService.crearHorario(nuevoHorario));
     }
 
     @PutMapping("/editar/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
     public ResponseEntity<HorarioDoctorResponseDto> editarHorario(@PathVariable Long id, @RequestBody @Valid HorarioDoctorDto edicionHorario){
         return ResponseEntity.ok(horarioDoctorService.editarHorario(id, edicionHorario));
     }
 
     @DeleteMapping("/eliminar/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
     public ResponseEntity<Void> eliminarHorario(@PathVariable Long id){
         horarioDoctorService.eliminarHorario(id);
         return ResponseEntity.noContent().build();

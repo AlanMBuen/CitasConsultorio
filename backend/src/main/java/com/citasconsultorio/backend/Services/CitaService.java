@@ -2,13 +2,17 @@ package com.citasconsultorio.backend.Services;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.citasconsultorio.backend.Dtos.CitaDto;
+import com.citasconsultorio.backend.Exceptions.AccesoDenegadoException;
+import com.citasconsultorio.backend.Exceptions.NoCumpleCondicionException;
 import com.citasconsultorio.backend.Exceptions.RecursoDuplicadoException;
 import com.citasconsultorio.backend.Exceptions.RecursoNoEncontradoException;
 import com.citasconsultorio.backend.Models.Cita;
@@ -207,6 +211,47 @@ public class CitaService {
         cita.setHoraInicio(edicionCita.getHoraInicio());
         cita.setHoraFin(horaFin);
 
+        return convertirCitaADTO(citaRepository.save(cita));
+    }
+
+    public CitaResponseDto cambiarEstado(Long id, EstadoCita estado){
+        Cita cita = citaRepository.findById(id)
+            .orElseThrow(()->new RecursoNoEncontradoException("Cita no encontrado con id:"+id));
+
+        String emailAutenticado = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        if (!cita.getDoctor().getUsuario().getEmail().equals(emailAutenticado)) {
+            throw new AccesoDenegadoException("No puedes modificar citas de otro doctor");
+        }
+
+        cita.setEstado(estado);
+        return convertirCitaADTO(citaRepository.save(cita));
+    }
+
+    public CitaResponseDto cancelarCita(Long id){
+        Cita cita = citaRepository.findById(id)
+            .orElseThrow(()->new RecursoNoEncontradoException("Cita no encontrada con id: "+id));
+        
+        String emailAutenticado = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        boolean esDoctorCreador = cita.getDoctor().getUsuario().getEmail().equals(emailAutenticado);
+        boolean esPacienteCreador = cita.getPaciente().getUsuario().getEmail().equals(emailAutenticado);
+        boolean esAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities()
+            .stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        boolean tieneAcceso = esDoctorCreador || esPacienteCreador || esAdmin;
+
+        if (!tieneAcceso) {
+            throw new AccesoDenegadoException("No puedes cancelar esta cita");
+        }
+
+        LocalDateTime fechaHoraCita = cita.getFecha().atTime(cita.getHoraInicio());
+
+        if (LocalDateTime.now().isAfter(fechaHoraCita.minusHours(24))) {
+            throw new NoCumpleCondicionException("No puedes cancelar una cita con menos de 24 horas de anticipacion");
+        }
+
+        cita.setEstado(EstadoCita.CANCELADA);
         return convertirCitaADTO(citaRepository.save(cita));
     }
 

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -65,16 +66,19 @@ public class DoctorController {
     }
 
     @PostMapping("/crear")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<DoctorResponseDto> crearDoctor(@RequestBody @Valid DoctorDto nuevoDoctor){
         return ResponseEntity.ok(doctorService.crearDoctor(nuevoDoctor));
     }
 
     @PutMapping("/editar/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<DoctorResponseDto> editarDoctor(@PathVariable Long id, @RequestBody @Valid DoctorDto edicionDoctor){
         return ResponseEntity.ok(doctorService.editarDoctor(id, edicionDoctor));
     }
 
     @DeleteMapping("/eliminar/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> eliminarDoctor(@PathVariable Long id){
         doctorService.eliminarDoctor(id);
         return ResponseEntity.noContent().build();

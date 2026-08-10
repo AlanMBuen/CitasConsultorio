@@ -6,14 +6,17 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.citasconsultorio.backend.Dtos.CitaDto;
@@ -77,6 +80,7 @@ public class CitaController {
     }
 
     @PostMapping("/crear")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR') or hasRole('PACIENTE')")
     public ResponseEntity<CitaResponseDto> crearCita(@RequestBody @Valid CitaDto nuevoCita){
         return ResponseEntity.status(HttpStatus.CREATED).body(citaService.crearCita(nuevoCita));
     }
@@ -86,7 +90,18 @@ public class CitaController {
         return ResponseEntity.ok(citaService.editarCita(id, edicionCita));
     }
 
+    @PatchMapping("/cambioEstado/{id}")
+    public ResponseEntity<CitaResponseDto> cambiarEstado(@PathVariable Long id, @RequestParam @Valid EstadoCita estado){
+        return ResponseEntity.ok(citaService.cambiarEstado(id, estado));
+    }
+
+    @PatchMapping("/cancelarcita/{id}")
+    public ResponseEntity<CitaResponseDto> cancelarCita(@PathVariable Long id){
+        return ResponseEntity.ok(citaService.cancelarCita(id));
+    }
+
     @DeleteMapping("/eliminar/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> eliminarCita(@PathVariable Long id){
         citaService.eliminarCita(id);
         return ResponseEntity.noContent().build();
